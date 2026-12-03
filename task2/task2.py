@@ -1,22 +1,9 @@
-import argparse
+import sys
 from fractions import Fraction
 
 def get_data(path: str)-> list[tuple[Fraction, ...]]:
-    """
-    Функция получения данных из файла, так как работаем с мат вычислениями, точность важна, то используем fraction, а
-    не float.
-    :param path: путь к файлу
-    :return: массив пар данных
-    """
-
-    with open(path, "r", encoding="utf-8-sig") as file:
-        pairs = [
-            tuple(map(Fraction, line.split()))
-            for line in file
-            if line.strip()
-        ]
-
-
+    with open(path, "r", encoding="utf-8") as file:
+        pairs = [tuple(Fraction(s) for s in line.split()) for line in file if line.strip()]
     return pairs
 
 def dot_is_circle(circle: list[tuple[Fraction,...]], dots: list[tuple[Fraction, ...]])->list[int]:
@@ -44,25 +31,12 @@ def dot_is_circle(circle: list[tuple[Fraction,...]], dots: list[tuple[Fraction, 
             arr.append(2)
     return arr
 
-def input_data()-> tuple[str, str]:
-    """
-    Получение данных с командной строки
-    :return: кортеж путей
-    """
-
-    parser = argparse.ArgumentParser(description="Положение точек относительно эллипса")
-    parser.add_argument("path_circle_file",)
-    parser.add_argument("path_dots_file", )
-    args = parser.parse_args()
-    return args.path_circle_file, args.path_dots_file
-
 def main()-> None:
-    """
-    Выводит в консоль принадлежность точек заданному эллипсу
-    :return:
-    """
-
-    path_circle, path_dots = input_data()
+    args = sys.argv[1:]
+    if args:
+        path_circle, path_dots = args
+    else:
+        path_circle, path_dots = input().split(' ')
 
     circle = get_data(path_circle)
     dots = get_data(path_dots)

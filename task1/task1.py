@@ -1,39 +1,7 @@
-import argparse
+import sys
 from multiprocessing import Pool
 
-
-def checking(value: str) -> int:
-    """
-    Вспомогательная функция для проверки корректности введённых данных
-    :param value: значение с командной строки
-    :return: int значение
-    """
-    try:
-        number = int(value)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"{value} не является целым числом")
-    if number <= 0:
-        raise argparse.ArgumentTypeError(f"{value} должен быть положительным числом")
-    return number
-
-
-def input_data()-> list[int]:
-    """
-    Получение данных с командной строки
-    :return: список int
-    """
-    parser = argparse.ArgumentParser()
-    parser.add_argument("values", type=checking, nargs=4, help="Две пары чисел: n1 m1 n2 m2")
-    args = parser.parse_args()
-    return args.values
-
 def get_path(n: int, m: int)-> list[int]:
-    """
-    Функция вычисления пути
-    :param n: длина массива
-    :param m: интервал
-    :return: путь
-    """
     path = list()
     cur = 0
 
@@ -54,7 +22,14 @@ def main()-> None:
     а каждый процесс имеет свой личный gil, поэтому в таком случае задачи реально выполняются параллельно
     :return:
     """
-    n1, m1, n2, m2 = input_data()
+    args = sys.argv[1:]
+    try:
+        if args:
+            n1, m1, n2, m2 = map(int, args)
+        else:
+            n1, m1, n2, m2 = map(int, input().split())
+    except ValueError:
+        sys.exit("Нужно 4 целых числа")
 
     with Pool(processes = 2) as pool:
         path1, path2 = pool.starmap(get_path, [(n1, m1), (n2, m2)])
