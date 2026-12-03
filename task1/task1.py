@@ -23,13 +23,12 @@ def main()-> None:
     :return:
     """
     args = sys.argv[1:]
-    try:
-        if args:
-            n1, m1, n2, m2 = map(int, args)
-        else:
-            n1, m1, n2, m2 = map(int, input().split())
-    except ValueError:
-        sys.exit("Нужно 4 целых числа")
+
+    if args:
+        n1, m1, n2, m2 = map(int, args)
+    else:
+        n1, m1, n2, m2 = map(int, input().split())
+
 
     with Pool(processes = 2) as pool:
         path1, path2 = pool.starmap(get_path, [(n1, m1), (n2, m2)])
